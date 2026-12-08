@@ -33,7 +33,7 @@ jobs:
           cache-dependency-path: tp1/requirements*.txt
 
       # Installer les dépendances
-      - name: Install dependencies
+      - name: Installer les bibliothèques
         working-directory: tp1
         run: pip install -r requirements.txt -r requirements-dev.txt
 
@@ -92,7 +92,7 @@ jobs:
 
       # Connexion à GitHub Container Registry
       - name: Se connecter à GHCR
-        if: github.ref == 'refs/heads/develop'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -101,7 +101,7 @@ jobs:
 
       # Publier l'image Docker
       - name: Publier l'image
-        if: github.ref == 'refs/heads/develop'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
         run: |
           docker push $IMAGE:latest
           docker push $IMAGE:${{ github.sha }}
