@@ -1,0 +1,26 @@
+
+# Un seul service : le serveur Jenkins
+services:
+  jenkins:
+    # Construire l'image avec jenkins/Dockerfile
+    build: .
+    container_name: jenkins
+
+    # Nécessaire pour le socket Docker du TP
+    user: root
+
+    ports:
+      # Interface web de Jenkins
+      - "8080:8080"
+
+    volumes:
+      # Conserver la configuration et l'historique
+      - jenkins-data:/var/jenkins_home
+
+      # Partager le moteur Docker du poste
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    restart: unless-stopped
+
+volumes:
+  jenkins-data:
