@@ -30,18 +30,21 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
+          cache-dependency-path: tp1/requirements*.txt
 
       # Installer les dépendances
-      - name: Installer les bibliothèques
-        run: |
-          pip install -r requirements.txt -r requirements-dev.txt
+      - name: Install dependencies
+        working-directory: tp1
+        run: pip install -r requirements.txt -r requirements-dev.txt
 
       # Entraîner le modèle
       - name: Entraîner le modèle
+        working-directory: tp1
         run: python entrainer_ci.py
 
       # Exécuter les tests
       - name: Lancer les tests
+        working-directory: tp1
         run: pytest test_ci.py -v
 
       # Conserver le modèle entraîné
@@ -49,7 +52,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: modele
-          path: model/
+          path: tp1/model/
+          if-no-files-found: error
 
   # Job 2 : construire et publier l'image Docker
   image:
@@ -70,7 +74,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: modele
-          path: model/
+          path: tp1/model/
 
       # Calculer le nom de l'image Docker
       - name: Calculer le nom de l'image
@@ -81,7 +85,10 @@ jobs:
       # Construire l'image Docker
       - name: Construire l'image
         run: |
-          docker build -t $IMAGE:latest -t $IMAGE:${{ github.sha }} .
+          docker build -f tp1/Dockerfile \
+            -t $IMAGE:latest \
+            -t $IMAGE:${{ github.sha }} \
+            tp1
 
       # Connexion à GitHub Container Registry
       - name: Se connecter à GHCR
